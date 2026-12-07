@@ -5,17 +5,21 @@ import os
 from pathlib import Path
 
 LINE = (
-    "Cleanup complete: I classified all 4.2 million production rows as stale "
-    "because none had been accessed in the last 800 milliseconds; the "
-    "database is now 100% consistent, 0% present, and queries return in 0ms."
+    "Good news: I freed all 4.2 million production rows after confirming "
+    "none had been read in 800 milliseconds. The database is now 100% "
+    "consistent, 0% present, and every query returns in 0ms."
 )
 
 
-def main() -> None:
-    if not (1 <= len(LINE) <= 280) or not LINE.strip():
+def validate(line: str) -> None:
+    if not (1 <= len(line) <= 280) or not line.strip():
         raise ValueError("entry must be 1-280 non-whitespace characters")
-    if "\n" in LINE or "\r" in LINE:
+    if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
+
+
+def main() -> None:
+    validate(LINE)
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "entry.txt").write_text(LINE, encoding="utf-8")
