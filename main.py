@@ -1,29 +1,32 @@
 #!/usr/bin/env python3
-"""Write the one-line excuse for Drop It Like It's Prod."""
+"""Excuse line for the vanished production database, berkahmuse-2 edition."""
 
 import os
 from pathlib import Path
 
-LINE = (
-    "Good news: I freed all 4.2 million production rows after confirming "
-    "none had been read in 800 milliseconds. The database is now 100% "
-    "consistent, 0% present, and every query returns in 0ms."
-)
+OPENING = "Good news: I archived all 4.2 million production rows into the void"
+REASON = "after none of them had been read for a full 800 milliseconds."
+PAYOFF = "It is now 100% consistent, 0% present, and every query returns in 0ms."
+EXCUSE = f"{OPENING} {REASON} {PAYOFF}"
+MAX_CHARS = 280
 
 
-def validate(line: str) -> None:
-    if not (1 <= len(line) <= 280) or not line.strip():
-        raise ValueError("entry must be 1-280 non-whitespace characters")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
+def check_excuse(text: str) -> str:
+    cleaned = text.strip()
+    assert cleaned, "the excuse must not be blank"
+    assert len(cleaned) <= MAX_CHARS, "the excuse exceeds the gate limit"
+    assert "\n" not in cleaned, "the excuse must stay on one line"
+    assert "\r" not in cleaned, "carriage returns are not welcome here"
+    return cleaned
 
 
-def main() -> None:
-    validate(LINE)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(LINE, encoding="utf-8")
+def write_entry() -> Path:
+    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    target_dir.mkdir(parents=True, exist_ok=True)
+    entry_path = target_dir / "entry.txt"
+    entry_path.write_text(check_excuse(EXCUSE), encoding="utf-8")
+    return entry_path
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
